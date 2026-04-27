@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digischool Global — Form Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --navy:#0F2D52;--navy2:#1B3A5C;--navy3:#0A1F3C;
+  --gold:#E8A020;--gold2:#FDF3E3;--gold3:#F5C460;
+  --teal:#1A7B8A;--teal2:#EAF6F7;
+  --green:#2D7A4F;--green2:#EAF4EE;
+  --red:#C0392B;--red2:#FFEBEE;
+  --purple:#5C3D9E;--purple2:#EDE8FA;
+  --orange:#C0550A;--orange2:#FFF0E6;
+  --cyan:#0D7A94;--cyan2:#E3F5F9;
+  --bg:#F4F6FA;--white:#FFFFFF;
+  --text:#1A1A2E;--muted:#6B7280;--border:#DDE3ED;
+  --shadow:0 2px 20px rgba(15,45,82,0.09);
+  --r:14px;--rs:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ══ GLOBAL TOPBAR ══ */
+.topbar{
+  background:var(--navy3);
+  padding:0 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:56px;position:sticky;top:0;z-index:100;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.topbar-logo{display:flex;align-items:center;gap:10px;color:white;font-family:'Syne',sans-serif;font-size:17px;font-weight:700}
+.topbar-mark{width:32px;height:32px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:var(--navy)}
+.back-btn{
+  display:none;align-items:center;gap:6px;
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);
+  color:white;border-radius:var(--rs);padding:6px 14px;
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;
+  transition:all 0.2s;
+}
+.back-btn:hover{background:rgba(255,255,255,0.15)}
+.back-btn.visible{display:flex}
+.topbar-right{font-size:12px;color:rgba(255,255,255,0.4)}
+
+/* ══ HUB SCREEN ══ */
+#hub{max-width:960px;margin:0 auto;padding:32px 16px 60px}
+.hub-hero{text-align:center;padding:36px 0 40px}
+.hub-hero h1{font-family:'Syne',sans-serif;font-size:clamp(26px,5vw,40px);font-weight:800;color:var(--navy);margin-bottom:10px}
+.hub-hero p{color:var(--muted);font-size:15px;max-width:480px;margin:0 auto}
+.hub-hero .badge{display:inline-block;background:var(--gold2);border:1px solid var(--gold);color:var(--orange);font-size:11px;font-weight:600;padding:4px 12px;border-radius:999px;margin-bottom:16px;letter-spacing:0.05em}
+
+.forms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.form-card{
+  background:white;border-radius:var(--r);padding:22px 18px;
+  box-shadow:var(--shadow);cursor:pointer;
+  border:1.5px solid transparent;
+  transition:all 0.22s;position:relative;overflow:hidden;
+}
+.form-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:var(--card-accent,var(--navy));
+}
+.form-card:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(15,45,82,0.13);border-color:var(--card-accent,var(--border))}
+.form-card-icon{font-size:28px;margin-bottom:12px;display:block}
+.form-card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--navy);margin-bottom:5px}
+.form-card-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.form-card-arrow{position:absolute;bottom:14px;right:16px;font-size:18px;color:var(--muted);transition:transform 0.2s}
+.form-card:hover .form-card-arrow{transform:translateX(4px);color:var(--navy)}
+
+/* ══ FORM SCREEN ══ */
+.form-screen{display:none;max-width:860px;margin:0 auto;padding:24px 16px 80px}
+.form-screen.active{display:block}
+
+/* progress */
+.progress-bar{
+  display:flex;align-items:center;gap:6px;
+  background:white;border-radius:var(--r);padding:12px 18px;
+  box-shadow:var(--shadow);margin-bottom:18px;overflow-x:auto;
+}
+.ps{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;transition:color 0.2s}
+.ps.active{color:var(--gold)}
+.ps.done{color:var(--navy)}
+.pnum{width:22px;height:22px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.ps.active .pnum{background:var(--gold);color:var(--navy)}
+.ps.done .pnum{background:var(--navy);color:white}
+.pline{flex:1;min-width:16px;height:1px;background:var(--border)}
+
+/* section card */
+.sc{background:white;border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+.sc-head{
+  background:linear-gradient(135deg,var(--navy),var(--navy2));
+  padding:14px 20px;display:flex;align-items:center;gap:10px;
+}
+.sc-icon{width:34px;height:34px;background:rgba(232,160,32,0.18);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.sc-title{font-family:'Syne',sans-serif;font-size:16px;color:white;font-weight:700}
+.sc-sub{font-size:11px;color:rgba(255,255,255,0.5);margin-top:2px}
+.sc-body{padding:20px}
+
+/* fields */
+.fg{display:grid;gap:14px}.fg2{grid-template-columns:1fr 1fr}.fg3{grid-template-columns:1fr 1fr 1fr}.fg12{grid-template-columns:1fr 2fr}.fg21{grid-template-columns:2fr 1fr}
+@media(max-width:580px){.fg2,.fg3,.fg12,.fg21{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em}
+.field input,.field select,.field textarea{
+  border:1.5px solid var(--border);border-radius:var(--rs);
+  padding:9px 13px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);
+  background:var(--bg);outline:none;width:100%;transition:border 0.18s,background 0.18s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal);background:white;box-shadow:0 0 0 3px rgba(26,123,138,0.09)}
+.field textarea{resize:vertical;min-height:72px}
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* rating */
+.rating-block{background:var(--bg);border-radius:var(--rs);padding:13px 15px;margin-bottom:8px}
+.rating-label{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.rating-label span{font-size:11px;color:var(--muted);font-weight:400}
+.rating-row{display:flex;gap:5px;flex-wrap:wrap}
+.rating-row input[type=radio]{display:none}
+.rating-row label{
+  width:34px;height:34px;border-radius:6px;border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;
+  color:var(--muted);cursor:pointer;background:white;transition:all 0.12s;
+  text-transform:none;letter-spacing:0;padding:0;
+}
+.rating-row input[type=radio]:checked+label{background:var(--navy);border-color:var(--navy);color:white;transform:scale(1.1)}
+.rating-row label:hover{border-color:var(--teal);color:var(--teal)}
+
+/* category header in ratings */
+.cat-hdr{
+  background:var(--navy);color:white;font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:0.08em;padding:7px 14px;
+  border-radius:6px;margin:12px 0 6px;
+}
+
+.avg-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--gold2);border:1.5px solid var(--gold);border-radius:999px;
+  padding:7px 18px;font-weight:600;font-size:14px;color:var(--navy);margin-top:6px;
+}
+.avg-num{font-size:20px;font-family:'Syne',sans-serif;color:var(--gold);font-weight:800}
+
+/* table */
+.tbl-wrap{overflow-x:auto}
+table.dtbl{width:100%;border-collapse:collapse;font-size:13px;min-width:360px}
+table.dtbl th{background:var(--navy);color:white;padding:9px 11px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;text-align:left}
+table.dtbl th:first-child{border-radius:8px 0 0 0}table.dtbl th:last-child{border-radius:0 8px 0 0}
+table.dtbl td{padding:7px 9px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.dtbl tr:nth-child(even) td{background:#FAFBFD}
+table.dtbl td input,table.dtbl td select{
+  border:1.5px solid var(--border);border-radius:5px;padding:5px 9px;
+  font-family:'DM Sans',sans-serif;font-size:13px;width:100%;background:white;outline:none;transition:border 0.15s}
+table.dtbl td input:focus,table.dtbl td select:focus{border-color:var(--teal)}
+.del-btn{width:26px;height:26px;border-radius:5px;border:none;background:#FEE2E2;color:var(--red);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.15s}
+.del-btn:hover{background:var(--red);color:white}
+.add-row{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  margin-top:10px;background:none;border:2px dashed var(--border);
+  border-radius:var(--rs);padding:9px;font-family:'DM Sans',sans-serif;
+  font-size:13px;font-weight:600;color:var(--teal);cursor:pointer;width:100%;transition:all 0.18s;
+}
+.add-row:hover{border-color:var(--teal);background:var(--teal2)}
+
+/* toggle */
+.tgl{display:flex;border:1.5px solid var(--border);border-radius:var(--rs);overflow:hidden;background:white}
+.tgl input{display:none}
+.tgl label{flex:1;padding:9px 10px;text-align:center;font-size:13px;font-weight:500;cursor:pointer;border-right:1px solid var(--border);color:var(--muted);transition:all 0.14s;text-transform:none;letter-spacing:0}
+.tgl label:last-child{border-right:none}
+.tgl input:checked+label{background:var(--navy);color:white;font-weight:600}
+
+/* star rating */
+.stars{display:flex;gap:4px}
+.stars input{display:none}
+.stars label{font-size:26px;cursor:pointer;color:#DDE3ED;transition:color 0.15s;text-transform:none;letter-spacing:0;padding:0;border:none;background:none}
+.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:var(--gold)}
+
+/* signature */
+.sig-wrap{border:1.5px solid var(--border);border-radius:var(--rs);background:var(--bg);overflow:hidden}
+.sig-bar{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;background:var(--bg);border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
+.sig-clr{background:none;border:none;color:var(--red);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;padding:2px 7px;border-radius:4px}
+.sig-clr:hover{background:#FEE2E2}
+canvas.sigc{display:block;width:100%;height:80px;cursor:crosshair;touch-action:none}
+
+/* people */
+.people-list{display:flex;flex-direction:column;gap:7px}
+.person-row{display:flex;gap:8px;align-items:center;animation:sli 0.18s ease}
+@keyframes sli{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.person-row input{flex:1;border:1.5px solid var(--border);border-radius:var(--rs);padding:8px 12px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--bg);outline:none;transition:border 0.14s}
+.person-row input:focus{border-color:var(--teal);background:white}
+
+/* nav */
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px}
+.btn{display:flex;align-items:center;gap:6px;padding:11px 22px;border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all 0.18s}
+.btn-pri{background:var(--navy);color:white}.btn-pri:hover{background:var(--teal);transform:translateY(-1px);box-shadow:0 4px 14px rgba(15,45,82,0.18)}
+.btn-sec{background:white;color:var(--navy);border:1.5px solid var(--border)}.btn-sec:hover{border-color:var(--navy)}
+.btn-ok{background:var(--green);color:white}.btn-ok:hover{background:#236040;transform:translateY(-1px)}
+.btn:disabled{opacity:0.38;cursor:not-allowed;transform:none!important}
+
+/* success */
+.success{display:none;background:white;border-radius:var(--r);box-shadow:var(--shadow);padding:50px 32px;text-align:center;margin:24px auto;max-width:860px;padding-left:16px;padding-right:16px}
+.success.active{display:block}
+.suc-icon{width:70px;height:70px;background:var(--green2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 16px}
+.suc-title{font-family:'Syne',sans-serif;font-size:26px;color:var(--navy);margin-bottom:8px}
+.suc-sub{color:var(--muted);font-size:14px;line-height:1.6}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:22px 0;text-align:left}
+.sum-card{background:var(--bg);border-radius:var(--rs);padding:12px 14px}
+.sum-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px}
+.sum-val{font-size:15px;font-weight:600;color:var(--navy)}
+
+/* info pill */
+.info-pill{display:inline-flex;align-items:center;gap:5px;background:var(--teal2);border:1px solid rgba(26,123,138,0.2);border-radius:6px;padding:6px 11px;font-size:12px;color:var(--teal);font-weight:500;margin-bottom:12px}
+
+/* checkbox group */
+.cb-group{display:flex;flex-wrap:wrap;gap:7px}
+.cb-item{display:flex;align-items:center;gap:5px;background:var(--bg);border:1.5px solid var(--border);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px;transition:all 0.14s}
+.cb-item input{display:none}
+.cb-item.checked{background:var(--navy);border-color:var(--navy);color:white}
+
+/* set boxes */
+.set-boxes{display:flex;gap:10px;flex-wrap:wrap}
+.set-box{display:flex;flex-direction:column;gap:4px;align-items:center}
+.set-box label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase}
+.set-box input{width:70px;border:1.5px solid var(--border);border-radius:var(--rs);padding:8px;font-size:14px;text-align:center;background:var(--bg);outline:none;transition:border 0.14s}
+.set-box input:focus{border-color:var(--teal);background:white}
+
+/* yes/no toggle */
+.yn{display:flex;gap:0;border:1.5px solid var(--border);border-radius:6px;overflow:hidden;width:fit-content}
+.yn input{display:none}
+.yn label{padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);border-right:1px solid var(--border);transition:all 0.14s;text-transform:none;letter-spacing:0}
+.yn label:last-child{border-right:none}
+.yn input:checked+label{background:var(--navy);color:white}
+
+.xl-status{margin-top:10px;font-size:13px;color:var(--teal);min-height:18px;text-align:center}
+
+/* section step hidden */
+.step-sec{display:none}.step-sec.active{display:block}
+</style>
+</head>
+<body>
+
+<!-- ══ TOP BAR ══ -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="topbar-mark">D</div>
+    Digischool Global
+  </div>
+  <button class="back-btn" id="backBtn" onclick="goHub()">← All Forms</button>
+  <div class="topbar-right" id="topbarRight">Form Hub · UK Curriculum Nepal</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     HUB
+══════════════════════════════════════════════ -->
+<div id="hub">
+  <div class="hub-hero">
+    <div class="badge">🌐 Paperless Form Hub</div>
+    <h1>Digischool Form Hub</h1>
+    <p>Select any form below to fill it out digitally. Every submission exports a formatted Excel report.</p>
+  </div>
+  <div class="forms-grid">
+    <div class="form-card" style="--card-accent:#E8A020" onclick="openForm('event')">
+      <span class="form-card-icon">🎭</span>
+      <div class="form-card-title">Event Updates</div>
+      <div class="form-card-desc">Log event details, attendance, ratings &amp; feedback</div>
+      <span class="form-card-arrow">→</span>
+    </div>
+    <div class="form-card" style="--card-accent:#1A7B8A" onclick="openForm('classobs')">
+      <span class="form-card-icon">👁️</span>
+      <div class="form-card-title">Class Observation</div>
+      <div class="form-card-desc">QA quality assurance trainer evaluation form</div>
+      <span class="form-card-arrow">→</span>
+    </div>
+    <div class="form-card" style="--card-accent:#5C3D9E" onclick="openForm('exhibition')">
+      <span class="form-card-icon">🏆</span>
+      <div class="form-card-title">Exhibition Form</div>
+      <div class="form-card-desc">Expo general info, training details &amp; projects</div>
+      <span class="form-card-arrow">→</span>
+    </div>
+    <div class="form-card" style="--card-accent:#C0550A" onclick="openForm('meeting')">
+      <span class="form-card-icon">📝</span>
+      <div class="form-card-title">Meeting Notes</div>
+      <div class="form-card-desc">Facilitator meeting, agendas, attendees &amp; concerns</div>
+      <span class="form-card-arrow">→</span>
+    </div>
+    <div class="form-card" style="--card-accent:#2D7A4F" onclick="openForm('school')">
+      <span class="form-card-icon">🏫</span>
+      <div class="form-card-title">School Details</div>
+      <div class="form-card-desc">School registration, contacts, classes &amp; exam data</div>
+      <span class="form-card-arrow">→</span>
+    </div>
+    <div class="form-card" style="--card-accent:#0D7A94" onclick="openForm('infra')">
+      <span class="form-card-icon">🖥️</span>
+      <div class="form-card-title">School Infrastructure</div>
+      <div class="form-card-desc">Computer lab, server, DigiClub eligibility check</div>
+      <span class="form-card-arrow">→</span>
+    </div>
+    <div class="form-card" style="--card-accent:#C0392B" onclick="openForm('teacher')">
+      <span class="form-card-icon">📋</span>
+      <div class="form-card-title">Teacher Assessment</div>
+      <div class="form-card-desc">MCQ assessment sheet with module &amp; question answers</div>
+      <span class="form-card-arrow">→</span>
+    </div>
+    <div class="form-card" style="--card-accent:#1B3A5C" onclick="openForm('lab')">
+      <span class="form-card-icon">🔬</span>
+      <div class="form-card-title">Lab Assessment</div>
+      <div class="form-card-desc">Lab session, absent students &amp; lab condition report</div>
+      <span class="form-card-arrow">→</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+  1. EVENT UPDATES FORM
+══════════════════════════════════════════════ -->
+<div class="form-screen" id="form-event">
+  <div class="progress-bar" id="pb-event"></div>
+  <!-- step 1 -->
+  <div class="step-sec" id="event-s1">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">📋</div><div><div class="sc-title">Event Information</div><div class="sc-sub">Basic event details</div></div></div>
+    <div class="sc-body">
+      <div class="fg fg2" style="margin-bottom:14px"><div class="field" style="grid-column:span 2"><label>Project Title *</label><input id="ev-title" type="text" placeholder="e.g. DigiClub Workshop – Science Exploration"></div>
+      <div class="field"><label>School Name *</label><input id="ev-school" type="text" placeholder="School name"></div>
+      <div class="field"><label>Date *</label><input id="ev-date" type="date"></div></div>
+      <div class="fg fg2" style="margin-bottom:14px">
+      <div class="field"><label>Phase</label><select id="ev-phase"><option value="">— Select —</option><option>Phase 1</option><option>Phase 2</option><option>Phase 3</option></select></div>
+      <div class="field"><label>Event Type</label><select id="ev-type"><option value="">— Select —</option><option>Academic Orientation</option><option>Parent Orientation</option><option>Workshop</option><option>DigiClub</option><option>Teacher Training</option><option>Class Observation</option><option>Lab Assessment</option><option>MCQ Assessment</option></select></div></div>
+      <div class="fg fg2">
+      <div class="field"><label>Coordinator Name</label><input id="ev-coord" type="text" placeholder="Full name"></div>
+      <div class="field"><label>Time Frame</label><input id="ev-time" type="text" placeholder="9:00 AM – 12:00 PM"></div></div>
+      <div class="field" style="margin-top:14px"><label>Material Arranged By</label>
+      <div class="tgl"><input type="radio" name="ev-mat" id="em1" value="School"><label for="em1">🏫 School</label><input type="radio" name="ev-mat" id="em2" value="Digischool Global"><label for="em2">🌐 Digischool</label><input type="radio" name="ev-mat" id="em3" value="Both"><label for="em3">🤝 Both</label></div></div>
+    </div></div>
+  </div>
+  <!-- step 2 -->
+  <div class="step-sec" id="event-s2">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">🏫</div><div><div class="sc-title">Classes &amp; Attendance</div><div class="sc-sub">All classes in one table</div></div></div>
+    <div class="sc-body">
+      <div class="info-pill">💡 Add multiple class-sections — no paper waste!</div>
+      <div class="tbl-wrap"><table class="dtbl"><thead><tr><th>Class</th><th>Section</th><th>Teacher</th><th>Total</th><th>Present</th><th>Absent</th><th></th></tr></thead><tbody id="ev-cls"></tbody></table></div>
+      <button class="add-row" onclick="addEvCls()">＋ Add Class / Section</button>
+      <div class="divider"></div>
+      <div class="field"><label>People Involved</label><div class="people-list" id="ev-people"><div class="person-row"><input type="text" placeholder="Name and role"><button class="del-btn" onclick="rmPerson(this)">×</button></div></div><button class="add-row" style="margin-top:7px" onclick="addPerson('ev-people')">＋ Add Person</button></div>
+    </div></div>
+  </div>
+  <!-- step 3 -->
+  <div class="step-sec" id="event-s3">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">⭐</div><div><div class="sc-title">Event Ratings</div><div class="sc-sub">Rate 1–10 per dimension</div></div></div>
+    <div class="sc-body" id="ev-ratings-body"></div></div>
+  </div>
+  <!-- step 4 -->
+  <div class="step-sec" id="event-s4">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">💬</div><div><div class="sc-title">Feedback &amp; Sign-off</div><div class="sc-sub">Coordinator remarks and signature</div></div></div>
+    <div class="sc-body">
+      <div class="field" style="margin-bottom:14px"><label>Coordinator Feedback</label><textarea id="ev-feedback" rows="4" placeholder="What went well? Observations…"></textarea></div>
+      <div class="field" style="margin-bottom:14px"><label>Improvements for Future</label><textarea id="ev-improve" rows="3" placeholder="Suggestions…"></textarea></div>
+      <div class="field"><label>Coordinator Signature</label>
+      <div class="sig-wrap"><div class="sig-bar"><span>Sign with finger or mouse</span><button class="sig-clr" onclick="clrSig('ev-sig')">✕ Clear</button></div><canvas class="sigc" id="ev-sig" width="800" height="80"></canvas></div></div>
+    </div></div>
+  </div>
+  <div class="success" id="ev-success"><div class="suc-icon">✅</div><div class="suc-title">Event Submitted!</div><div class="suc-sub">All data recorded. Download your Excel report.</div><div class="sum-grid" id="ev-sum"></div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn btn-ok" onclick="dlXL('event')">⬇️ Download Excel</button><button class="btn btn-sec" onclick="resetForm('event')">＋ New Event</button></div><div class="xl-status" id="ev-xl-status"></div></div>
+  <div class="nav-row" id="ev-nav"><button class="btn btn-sec" id="ev-back" onclick="fNav('event',-1)" disabled>← Back</button><span id="ev-step-lbl" style="font-size:13px;color:var(--muted)"></span><button class="btn btn-pri" id="ev-next" onclick="fNav('event',1)">Next →</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+  2. CLASS OBSERVATION FORM
+══════════════════════════════════════════════ -->
+<div class="form-screen" id="form-classobs">
+  <div class="progress-bar" id="pb-classobs"></div>
+  <div class="step-sec" id="classobs-s1">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">📋</div><div><div class="sc-title">General Information</div><div class="sc-sub">QA Class Observation — Quality Assurance Form</div></div></div>
+    <div class="sc-body">
+      <div class="fg fg2" style="margin-bottom:14px">
+      <div class="field"><label>School Name *</label><input id="co-school" type="text" placeholder="School name"></div>
+      <div class="field"><label>Date *</label><input id="co-date" type="date"></div>
+      <div class="field"><label>Teacher Name</label><input id="co-teacher" type="text" placeholder="Full name"></div>
+      <div class="field"><label>Lesson Name</label><input id="co-lesson" type="text" placeholder="Lesson / topic"></div>
+      <div class="field"><label>Class</label><select id="co-class"><option value="">—</option><?php for($i=1;$i<=12;$i++) echo "<option>Class $i</option>"; ?></select></div>
+      <div class="field"><label>Section</label><input id="co-section" type="text" placeholder="A, B…"></div>
+      <div class="field"><label>Student No.</label><input id="co-students" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>QA Representative</label><input id="co-qa" type="text" placeholder="Name"></div>
+      <div class="field"><label>QA Designation</label><input id="co-qa-desig" type="text" placeholder="Designation"></div>
+      <div class="field"><label>School Admin</label><input id="co-admin" type="text" placeholder="Name"></div>
+      <div class="field"><label>Admin Designation</label><input id="co-admin-desig" type="text" placeholder="Designation"></div>
+      </div>
+    </div></div>
+  </div>
+  <div class="step-sec" id="classobs-s2">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">⭐</div><div><div class="sc-title">Trainer Evaluation</div><div class="sc-sub">Rate each element: 4=Excellent · 3=Good · 2=Fair · 1=Poor</div></div></div>
+    <div class="sc-body" id="co-eval-body"></div></div>
+  </div>
+  <div class="step-sec" id="classobs-s3">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">💬</div><div><div class="sc-title">Remarks &amp; Signatures</div></div></div>
+    <div class="sc-body">
+      <div class="field" style="margin-bottom:14px"><label>QA Representative Remarks</label><textarea id="co-qa-remarks" rows="4" placeholder="Observations and remarks…"></textarea></div>
+      <div class="field" style="margin-bottom:14px"><label>School Admin Remarks</label><textarea id="co-admin-remarks" rows="4" placeholder="Admin remarks…"></textarea></div>
+      <div class="fg fg2">
+      <div class="field"><label>QA Representative Signature</label><div class="sig-wrap"><div class="sig-bar"><span>Sign here</span><button class="sig-clr" onclick="clrSig('co-sig1')">✕</button></div><canvas class="sigc" id="co-sig1" width="400" height="80"></canvas></div></div>
+      <div class="field"><label>School Admin Signature</label><div class="sig-wrap"><div class="sig-bar"><span>Sign here</span><button class="sig-clr" onclick="clrSig('co-sig2')">✕</button></div><canvas class="sigc" id="co-sig2" width="400" height="80"></canvas></div></div>
+      </div>
+    </div></div>
+  </div>
+  <div class="success" id="classobs-success"><div class="suc-icon">✅</div><div class="suc-title">Observation Submitted!</div><div class="sum-grid" id="co-sum"></div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn btn-ok" onclick="dlXL('classobs')">⬇️ Download Excel</button><button class="btn btn-sec" onclick="resetForm('classobs')">＋ New Observation</button></div><div class="xl-status" id="classobs-xl-status"></div></div>
+  <div class="nav-row" id="classobs-nav"><button class="btn btn-sec" id="classobs-back" onclick="fNav('classobs',-1)" disabled>← Back</button><span id="classobs-step-lbl" style="font-size:13px;color:var(--muted)"></span><button class="btn btn-pri" id="classobs-next" onclick="fNav('classobs',1)">Next →</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+  3. EXHIBITION FORM
+══════════════════════════════════════════════ -->
+<div class="form-screen" id="form-exhibition">
+  <div class="progress-bar" id="pb-exhibition"></div>
+  <div class="step-sec" id="exhibition-s1">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">🏆</div><div><div class="sc-title">General Information</div></div></div>
+    <div class="sc-body">
+      <div class="fg fg2" style="margin-bottom:14px">
+      <div class="field"><label>School Name *</label><input id="ex-school" type="text" placeholder="School name"></div>
+      <div class="field"><label>Date *</label><input id="ex-date" type="date"></div>
+      <div class="field"><label>Expo Name</label><input id="ex-expo" type="text" placeholder="Exhibition name"></div>
+      <div class="field"><label>Venue</label><input id="ex-venue" type="text" placeholder="Location"></div>
+      <div class="field"><label>School Rep.</label><input id="ex-srep" type="text" placeholder="Name"></div>
+      <div class="field"><label>School Rep. Designation</label><input id="ex-srep-desig" type="text" placeholder="Designation"></div>
+      <div class="field"><label>Digi Rep.</label><input id="ex-drep" type="text" placeholder="Name"></div>
+      <div class="field"><label>Digi Rep. Designation</label><input id="ex-drep-desig" type="text" placeholder="Designation"></div>
+      <div class="field"><label>Involved Class</label><input id="ex-iclass" type="text" placeholder="e.g. 5, 6, 7"></div>
+      <div class="field"><label>Start Date</label><input id="ex-start" type="date"></div>
+      <div class="field"><label>End Date</label><input id="ex-end" type="date"></div>
+      </div>
+      <div class="fg fg3">
+      <div class="field"><label>Total Classes</label><input id="ex-tcls" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>Total Projects</label><input id="ex-tproj" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>Total Students</label><input id="ex-tstu" type="number" min="0" placeholder="0"></div>
+      </div>
+    </div></div>
+  </div>
+  <div class="step-sec" id="exhibition-s2">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">🎓</div><div><div class="sc-title">Expo Training Details</div></div></div>
+    <div class="sc-body">
+      <div class="fg fg3" style="margin-bottom:14px">
+      <div class="field"><label>Training Start Date</label><input id="ex-tstart" type="date"></div>
+      <div class="field"><label>Training End Date</label><input id="ex-tend" type="date"></div>
+      <div class="field"><label>Students per Project</label><input id="ex-spp" type="number" min="0" placeholder="0"></div>
+      </div>
+      <div class="info-pill">💡 People Involved</div>
+      <div class="people-list" id="ex-people"><div class="person-row"><input type="text" placeholder="Name and role"><button class="del-btn" onclick="rmPerson(this)">×</button></div></div>
+      <button class="add-row" style="margin-top:7px" onclick="addPerson('ex-people')">＋ Add Person</button>
+      <div class="divider"></div>
+      <div id="ex-ratings-body"></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:6px"><span style="font-size:13px;font-weight:600;color:var(--muted)">Average:</span><div class="avg-badge"><span class="avg-num" id="ex-avg">—</span><span style="font-size:12px;color:var(--muted)">/10</span></div></div>
+    </div></div>
+  </div>
+  <div class="step-sec" id="exhibition-s3">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">📅</div><div><div class="sc-title">Training Schedule</div><div class="sc-sub">Day-by-day sessions</div></div></div>
+    <div class="sc-body">
+      <div class="tbl-wrap"><table class="dtbl"><thead><tr><th>Date (Day)</th><th>Digi Trainer</th><th>Project Name</th><th></th></tr></thead><tbody id="ex-training"></tbody></table></div>
+      <button class="add-row" onclick="addExRow('ex-training',['date','text','text'])">＋ Add Session</button>
+    </div></div>
+    <div class="sc" style="margin-top:14px"><div class="sc-head"><div class="sc-icon">📁</div><div><div class="sc-title">Project Details</div></div></div>
+    <div class="sc-body">
+      <div class="tbl-wrap"><table class="dtbl"><thead><tr><th>#</th><th>Project Name</th><th>Type</th><th>Student Name</th><th>Class</th><th>Section</th><th></th></tr></thead><tbody id="ex-projects"></tbody></table></div>
+      <button class="add-row" onclick="addExProj()">＋ Add Project</button>
+    </div></div>
+  </div>
+  <div class="step-sec" id="exhibition-s4">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">💬</div><div><div class="sc-title">Feedback</div></div></div>
+    <div class="sc-body">
+      <div class="field" style="margin-bottom:14px"><label>Administrative Feedback / School Admin Feedback</label><textarea id="ex-admin-fb" rows="4" placeholder="School admin observations…"></textarea></div>
+      <div class="field"><label>Challenges Faced / Digischool Remarks</label><textarea id="ex-digi-remarks" rows="4" placeholder="Challenges and Digischool notes…"></textarea></div>
+    </div></div>
+  </div>
+  <div class="success" id="exhibition-success"><div class="suc-icon">✅</div><div class="suc-title">Exhibition Submitted!</div><div class="sum-grid" id="ex-sum"></div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn btn-ok" onclick="dlXL('exhibition')">⬇️ Download Excel</button><button class="btn btn-sec" onclick="resetForm('exhibition')">＋ New Exhibition</button></div><div class="xl-status" id="exhibition-xl-status"></div></div>
+  <div class="nav-row" id="exhibition-nav"><button class="btn btn-sec" id="exhibition-back" onclick="fNav('exhibition',-1)" disabled>← Back</button><span id="exhibition-step-lbl" style="font-size:13px;color:var(--muted)"></span><button class="btn btn-pri" id="exhibition-next" onclick="fNav('exhibition',1)">Next →</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+  4. MEETING NOTES FORM
+══════════════════════════════════════════════ -->
+<div class="form-screen" id="form-meeting">
+  <div class="progress-bar" id="pb-meeting"></div>
+  <div class="step-sec" id="meeting-s1">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">📝</div><div><div class="sc-title">Meeting Information</div></div></div>
+    <div class="sc-body">
+      <div class="fg fg2" style="margin-bottom:14px">
+      <div class="field"><label>Facilitator *</label><input id="mt-fac" type="text" placeholder="Facilitator name"></div>
+      <div class="field"><label>Date *</label><input id="mt-date" type="date"></div>
+      <div class="field" style="grid-column:span 2"><label>Venue</label><input id="mt-venue" type="text" placeholder="Meeting location"></div>
+      </div>
+      <div class="field" style="margin-bottom:14px"><label>Agenda 1</label><textarea id="mt-ag1" rows="3" placeholder="Agenda item 1…"></textarea></div>
+      <div class="field" style="margin-bottom:14px"><label>Agenda 2</label><textarea id="mt-ag2" rows="3" placeholder="Agenda item 2…"></textarea></div>
+      <div class="field"><label>Agenda 3</label><textarea id="mt-ag3" rows="3" placeholder="Agenda item 3…"></textarea></div>
+    </div></div>
+  </div>
+  <div class="step-sec" id="meeting-s2">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">🧠</div><div><div class="sc-title">Mind Map &amp; Concerns</div></div></div>
+    <div class="sc-body">
+      <div class="field" style="margin-bottom:14px"><label>Mind Map / Key Notes</label><textarea id="mt-mindmap" rows="6" placeholder="Key ideas, notes, action points…"></textarea></div>
+      <div class="fg fg2" style="margin-bottom:14px">
+      <div class="field"><label>Concern 1</label><textarea id="mt-c1" rows="4" placeholder="First concern…"></textarea></div>
+      <div class="field"><label>Concern 2</label><textarea id="mt-c2" rows="4" placeholder="Second concern…"></textarea></div>
+      </div>
+      <div class="field"><label>Concerns to be Communicated</label><textarea id="mt-comm" rows="3" placeholder="Items to communicate further…"></textarea></div>
+    </div></div>
+  </div>
+  <div class="step-sec" id="meeting-s3">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">👥</div><div><div class="sc-title">Attendees &amp; Productivity</div></div></div>
+    <div class="sc-body">
+      <div class="tbl-wrap"><table class="dtbl"><thead><tr><th>Name</th><th>Designation</th><th>Signature Note</th><th></th></tr></thead><tbody id="mt-attendees"></tbody></table></div>
+      <button class="add-row" onclick="addMtAttendee()">＋ Add Attendee</button>
+      <div class="divider"></div>
+      <div class="field"><label>Productivity Rating (Immediate Supervisor)</label>
+      <div class="stars" id="mt-stars">
+        <input type="radio" name="mt-prod" id="mts5" value="5"><label for="mts5">★</label>
+        <input type="radio" name="mt-prod" id="mts4" value="4"><label for="mts4">★</label>
+        <input type="radio" name="mt-prod" id="mts3" value="3"><label for="mts3">★</label>
+        <input type="radio" name="mt-prod" id="mts2" value="2"><label for="mts2">★</label>
+        <input type="radio" name="mt-prod" id="mts1" value="1"><label for="mts1">★</label>
+      </div></div>
+      <div class="field" style="margin-top:14px"><label>Immediate Supervisor Signature</label>
+      <div class="sig-wrap"><div class="sig-bar"><span>Sign here</span><button class="sig-clr" onclick="clrSig('mt-sig')">✕</button></div><canvas class="sigc" id="mt-sig" width="800" height="80"></canvas></div></div>
+    </div></div>
+  </div>
+  <div class="success" id="meeting-success"><div class="suc-icon">✅</div><div class="suc-title">Meeting Notes Saved!</div><div class="sum-grid" id="mt-sum"></div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn btn-ok" onclick="dlXL('meeting')">⬇️ Download Excel</button><button class="btn btn-sec" onclick="resetForm('meeting')">＋ New Meeting</button></div><div class="xl-status" id="meeting-xl-status"></div></div>
+  <div class="nav-row" id="meeting-nav"><button class="btn btn-sec" id="meeting-back" onclick="fNav('meeting',-1)" disabled>← Back</button><span id="meeting-step-lbl" style="font-size:13px;color:var(--muted)"></span><button class="btn btn-pri" id="meeting-next" onclick="fNav('meeting',1)">Next →</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+  5. SCHOOL DETAILS FORM
+══════════════════════════════════════════════ -->
+<div class="form-screen" id="form-school">
+  <div class="progress-bar" id="pb-school"></div>
+  <div class="step-sec" id="school-s1">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">🏫</div><div><div class="sc-title">School Details</div></div></div>
+    <div class="sc-body">
+      <div class="fg fg2" style="margin-bottom:14px">
+      <div class="field" style="grid-column:span 2"><label>School Registered Name *</label><input id="sd-name" type="text" placeholder="Official school name"></div>
+      <div class="field"><label>Email Address</label><input id="sd-email" type="email" placeholder="school@email.com"></div>
+      <div class="field"><label>Contact Number</label><input id="sd-contact" type="tel" placeholder="Phone number"></div>
+      <div class="field"><label>Address</label><input id="sd-address" type="text" placeholder="Full address"></div>
+      <div class="field"><label>Academic Year</label><input id="sd-year" type="text" placeholder="2082"></div>
+      <div class="field"><label>No. of Classes</label><input id="sd-classes" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>Date</label><input id="sd-date" type="date"></div>
+      </div>
+      <div class="divider"></div>
+      <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:10px">Point of Contact</div>
+      <div class="fg fg2">
+      <div class="field"><label>Name</label><input id="sd-poc" type="text" placeholder="Name"></div>
+      <div class="field"><label>Designation</label><input id="sd-poc-desig" type="text" placeholder="Designation"></div>
+      <div class="field"><label>Email</label><input id="sd-poc-email" type="email" placeholder="email@school.com"></div>
+      <div class="field"><label>Phone</label><input id="sd-poc-phone" type="tel" placeholder="Phone number"></div>
+      </div>
+    </div></div>
+  </div>
+  <div class="step-sec" id="school-s2">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">👥</div><div><div class="sc-title">Contact Details</div><div class="sc-sub">Admin staff and teachers</div></div></div>
+    <div class="sc-body">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Admin Contacts</div>
+      <div class="tbl-wrap"><table class="dtbl"><thead><tr><th>Designation</th><th>Name</th><th>Contact No.</th><th>Email</th></tr></thead>
+      <tbody>
+        <tr><td><input type="text" value="Principal" readonly style="background:#F5F7FA;font-weight:600"></td><td><input id="sd-pr-name" type="text" placeholder="Name"></td><td><input id="sd-pr-phone" type="tel" placeholder="Phone"></td><td><input id="sd-pr-email" type="email" placeholder="Email"></td></tr>
+        <tr><td><input type="text" value="Vice-Principal" readonly style="background:#F5F7FA;font-weight:600"></td><td><input id="sd-vp-name" type="text" placeholder="Name"></td><td><input id="sd-vp-phone" type="tel" placeholder="Phone"></td><td><input id="sd-vp-email" type="email" placeholder="Email"></td></tr>
+        <tr><td><input type="text" value="Administration" readonly style="background:#F5F7FA;font-weight:600"></td><td><input id="sd-ad-name" type="text" placeholder="Name"></td><td><input id="sd-ad-phone" type="tel" placeholder="Phone"></td><td><input id="sd-ad-email" type="email" placeholder="Email"></td></tr>
+        <tr><td><input type="text" value="Coordinator" readonly style="background:#F5F7FA;font-weight:600"></td><td><input id="sd-co-name" type="text" placeholder="Name"></td><td><input id="sd-co-phone" type="tel" placeholder="Phone"></td><td><input id="sd-co-email" type="email" placeholder="Email"></td></tr>
+      </tbody></table></div>
+      <div class="divider"></div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Teacher Details</div>
+      <div class="tbl-wrap"><table class="dtbl"><thead><tr><th>Name</th><th>Class</th><th>Section</th><th>Contact No.</th><th>Email</th><th></th></tr></thead><tbody id="sd-teachers"></tbody></table></div>
+      <button class="add-row" onclick="addSdTeacher()">＋ Add Teacher</button>
+    </div></div>
+  </div>
+  <div class="step-sec" id="school-s3">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">📊</div><div><div class="sc-title">Class Details &amp; Exam Schedule</div></div></div>
+    <div class="sc-body">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Class Enrollment</div>
+      <div class="tbl-wrap"><table class="dtbl"><thead><tr><th>Class</th><th>Sections</th><th>No. of Students</th></tr></thead>
+      <tbody id="sd-classes-tbl"></tbody></table></div>
+      <div class="divider"></div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Exam Details</div>
+      <div class="tbl-wrap"><table class="dtbl"><thead><tr><th>Exam</th><th>Term 1</th><th>Term 2</th><th>Term 3</th><th>Term 4</th><th>Final Result</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:700;color:var(--navy)">Start Date</td><td><input type="date"></td><td><input type="date"></td><td><input type="date"></td><td><input type="date"></td><td><input type="date"></td></tr>
+        <tr><td style="font-weight:700;color:var(--navy)">End Date</td><td><input type="date"></td><td><input type="date"></td><td><input type="date"></td><td><input type="date"></td><td><input type="date"></td></tr>
+      </tbody></table></div>
+      <div class="divider"></div>
+      <div class="field"><label>Additional Notes</label><textarea id="sd-notes" rows="4" placeholder="Any additional notes…"></textarea></div>
+    </div></div>
+  </div>
+  <div class="success" id="school-success"><div class="suc-icon">✅</div><div class="suc-title">School Details Saved!</div><div class="sum-grid" id="sd-sum"></div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn btn-ok" onclick="dlXL('school')">⬇️ Download Excel</button><button class="btn btn-sec" onclick="resetForm('school')">＋ New School</button></div><div class="xl-status" id="school-xl-status"></div></div>
+  <div class="nav-row" id="school-nav"><button class="btn btn-sec" id="school-back" onclick="fNav('school',-1)" disabled>← Back</button><span id="school-step-lbl" style="font-size:13px;color:var(--muted)"></span><button class="btn btn-pri" id="school-next" onclick="fNav('school',1)">Next →</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+  6. SCHOOL INFRASTRUCTURE FORM
+══════════════════════════════════════════════ -->
+<div class="form-screen" id="form-infra">
+  <div class="progress-bar" id="pb-infra"></div>
+  <div class="step-sec" id="infra-s1">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">🖥️</div><div><div class="sc-title">Basic Info</div><div class="sc-sub">Lab Assessment — School Infrastructure Report</div></div></div>
+    <div class="sc-body">
+      <div class="fg fg2">
+      <div class="field"><label>Digi Representative Name</label><input id="in-drep" type="text" placeholder="Name"></div>
+      <div class="field"><label>Date</label><input id="in-date" type="date"></div>
+      <div class="field"><label>School Name</label><input id="in-school" type="text" placeholder="School name"></div>
+      <div class="field"><label>School Representative</label><input id="in-srep" type="text" placeholder="Name"></div>
+      <div class="field"><label>Digi Enrolled Classes</label><input id="in-classes" type="text" placeholder="e.g. Class 6A, 7B…"></div>
+      <div class="field"><label>Location</label><input id="in-location" type="text" placeholder="Location"></div>
+      </div>
+    </div></div>
+  </div>
+  <div class="step-sec" id="infra-s2">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">💻</div><div><div class="sc-title">Computer Lab Detail</div></div></div>
+    <div class="sc-body">
+      <div class="fg fg3" style="margin-bottom:14px">
+      <div class="field"><label>Lab Capacity (students at once)</label><input id="in-cap" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>Headphones No.</label><input id="in-head" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>Microphones No.</label><input id="in-mic" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>Webcam No.</label><input id="in-cam" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>Total Computers</label><input id="in-total" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>Working Computers</label><input id="in-working" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>Internet Speed (Mbps)</label><input id="in-speed" type="number" min="0" placeholder="0"></div>
+      </div>
+      <div class="fg fg2" style="margin-bottom:14px">
+      <div class="field"><label>Projector Available?</label><div class="yn"><input type="radio" name="in-proj" id="inp-y" value="Yes"><label for="inp-y">Yes</label><input type="radio" name="in-proj" id="inp-n" value="No"><label for="inp-n">No</label></div></div>
+      <div class="field"><label>Internet Available?</label><div class="yn"><input type="radio" name="in-net" id="inn-y" value="Yes"><label for="inn-y">Yes</label><input type="radio" name="in-net" id="inn-n" value="No"><label for="inn-n">No</label></div></div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Operating System</div>
+      <div class="cb-group" id="os-cbs">
+        <div class="cb-item" onclick="togCb(this,'in-os-xp','Windows XP')"><input type="checkbox" id="in-os-xp">Windows XP</div>
+        <div class="cb-item" onclick="togCb(this,'in-os-7','Windows 7')"><input type="checkbox" id="in-os-7">Windows 7</div>
+        <div class="cb-item" onclick="togCb(this,'in-os-8','Windows 8')"><input type="checkbox" id="in-os-8">Windows 8</div>
+        <div class="cb-item" onclick="togCb(this,'in-os-10','Windows 10')"><input type="checkbox" id="in-os-10">Windows 10</div>
+        <div class="cb-item" onclick="togCb(this,'in-os-11','Windows 11')"><input type="checkbox" id="in-os-11">Windows 11</div>
+        <div class="cb-item" onclick="togCb(this,'in-os-lnx','Linux')"><input type="checkbox" id="in-os-lnx">Linux Based</div>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin:12px 0 8px">RAM Capacity</div>
+      <div class="cb-group" id="ram-cbs">
+        <div class="cb-item" onclick="togCb(this,'in-ram-1g','<1GB')"><input type="checkbox" id="in-ram-1g">&lt;1 GB</div>
+        <div class="cb-item" onclick="togCb(this,'in-ram-1','1GB')"><input type="checkbox" id="in-ram-1">1 GB</div>
+        <div class="cb-item" onclick="togCb(this,'in-ram-2','2GB')"><input type="checkbox" id="in-ram-2">2 GB</div>
+        <div class="cb-item" onclick="togCb(this,'in-ram-4','4GB')"><input type="checkbox" id="in-ram-4">4 GB</div>
+        <div class="cb-item" onclick="togCb(this,'in-ram-8','8GB')"><input type="checkbox" id="in-ram-8">8 GB</div>
+        <div class="cb-item" onclick="togCb(this,'in-ram-16','16GB')"><input type="checkbox" id="in-ram-16">16 GB</div>
+      </div>
+      <div class="divider"></div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Server Based Computer</div>
+      <div class="fg fg3">
+      <div class="field"><label>Number of Server CPUs</label><input id="in-scpu" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>PCs per Server (Max 6)</label><input id="in-spc" type="number" min="0" max="6" placeholder="0"></div>
+      <div class="field"><label>Server RAM (Min 16GB)</label><input id="in-sram" type="text" placeholder="e.g. 32GB"></div>
+      <div class="field"><label>Processor (Min Intel Xeon)</label><input id="in-sproc" type="text" placeholder="e.g. Intel Xeon E5"></div>
+      <div class="field"><label>Server OS</label><input id="in-sos" type="text" placeholder="OS name"></div>
+      <div class="field"><label>Server Internet Speed</label><input id="in-snet" type="text" placeholder="Mbps"></div>
+      </div>
+    </div></div>
+  </div>
+  <div class="step-sec" id="infra-s3">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">🎮</div><div><div class="sc-title">DigiClub Eligibility &amp; Infrastructure</div></div></div>
+    <div class="sc-body">
+      <div style="background:var(--teal2);border:1px solid rgba(26,123,138,0.25);border-radius:var(--rs);padding:12px 16px;font-size:13px;color:var(--teal);margin-bottom:16px;line-height:1.6">
+        <strong>DigiClub Requirement:</strong> School must have 10+ PCs with Intel i3 5th gen (or newer), 4GB RAM, 500GB HDD and 60 Mbps internet speed.
+      </div>
+      <div class="field" style="margin-bottom:16px"><label>Is School Eligible for DigiClub?</label>
+      <div class="yn"><input type="radio" name="in-elig" id="ine-y" value="Yes"><label for="ine-y">✅ Yes</label><input type="radio" name="in-elig" id="ine-n" value="No"><label for="ine-n">❌ No</label></div></div>
+      <div class="divider"></div>
+      <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px">Infrastructure Detail</div>
+      <div class="fg fg2" style="margin-bottom:14px">
+      <div class="field"><label>Auditorium Available?</label><div class="yn"><input type="radio" name="in-aud" id="ina-y" value="Yes"><label for="ina-y">Yes</label><input type="radio" name="in-aud" id="ina-n" value="No"><label for="ina-n">No</label></div></div>
+      <div class="field"><label>Auditorium Capacity</label><input id="in-audcap" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>Projector in Auditorium?</label><div class="yn"><input type="radio" name="in-audproj" id="inap-y" value="Yes"><label for="inap-y">Yes</label><input type="radio" name="in-audproj" id="inap-n" value="No"><label for="inap-n">No</label></div></div>
+      <div class="field"><label>Classroom Capacity</label><input id="in-clscap" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>Projector in Classroom?</label><div class="yn"><input type="radio" name="in-clsproj" id="incp-y" value="Yes"><label for="incp-y">Yes</label><input type="radio" name="in-clsproj" id="incp-n" value="No"><label for="incp-n">No</label></div></div>
+      </div>
+      <div class="field"><label>Remarks</label><textarea id="in-remarks" rows="4" placeholder="Additional remarks about infrastructure…"></textarea></div>
+    </div></div>
+  </div>
+  <div class="success" id="infra-success"><div class="suc-icon">✅</div><div class="suc-title">Infrastructure Report Saved!</div><div class="sum-grid" id="in-sum"></div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn btn-ok" onclick="dlXL('infra')">⬇️ Download Excel</button><button class="btn btn-sec" onclick="resetForm('infra')">＋ New Report</button></div><div class="xl-status" id="infra-xl-status"></div></div>
+  <div class="nav-row" id="infra-nav"><button class="btn btn-sec" id="infra-back" onclick="fNav('infra',-1)" disabled>← Back</button><span id="infra-step-lbl" style="font-size:13px;color:var(--muted)"></span><button class="btn btn-pri" id="infra-next" onclick="fNav('infra',1)">Next →</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+  7. TEACHER ASSESSMENT FORM
+══════════════════════════════════════════════ -->
+<div class="form-screen" id="form-teacher">
+  <div class="progress-bar" id="pb-teacher"></div>
+  <div class="step-sec" id="teacher-s1">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">📋</div><div><div class="sc-title">Teacher Assessment Info</div></div></div>
+    <div class="sc-body">
+      <div class="fg fg2" style="margin-bottom:14px">
+      <div class="field"><label>School Name *</label><input id="ta-school" type="text" placeholder="School name"></div>
+      <div class="field"><label>Date *</label><input id="ta-date" type="date"></div>
+      <div class="field"><label>Teacher Name</label><input id="ta-teacher" type="text" placeholder="Full name"></div>
+      <div class="field"><label>Designation</label><input id="ta-desig" type="text" placeholder="Designation"></div>
+      <div class="field"><label>Examiner Name</label><input id="ta-examiner" type="text" placeholder="Examiner name"></div>
+      <div class="field"><label>Examiner Designation</label><input id="ta-ex-desig" type="text" placeholder="Designation"></div>
+      </div>
+      <div class="field"><label>Class Being Assessed</label>
+      <div class="cb-group" id="ta-classes">
+        ${Array.from({length:12},(_,i)=>`<div class="cb-item" onclick="togCb(this,'ta-c${i+1}','${i+1}')"><input type="checkbox" id="ta-c${i+1}">Class ${i+1}</div>`).join('')}
+      </div></div>
+    </div></div>
+  </div>
+  <div class="step-sec" id="teacher-s2">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">📝</div><div><div class="sc-title">MCQ Answers (Q1–Q20)</div><div class="sc-sub">Enter module and selected option for each question</div></div></div>
+    <div class="sc-body">
+      <div class="tbl-wrap"><table class="dtbl"><thead><tr><th>#</th><th>Module</th><th>Q. No.</th><th>Option Selected</th></tr></thead>
+      <tbody id="ta-mcq"></tbody></table></div>
+    </div></div>
+  </div>
+  <div class="step-sec" id="teacher-s3">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">💬</div><div><div class="sc-title">Question Answers &amp; Remarks</div></div></div>
+    <div class="sc-body">
+      <div class="tbl-wrap"><table class="dtbl"><thead><tr><th>#</th><th>Q. No.</th><th>Remarks / Answer Notes</th></tr></thead>
+      <tbody id="ta-qa"></tbody></table></div>
+      <div class="divider"></div>
+      <div class="field"><label>Teacher Signature</label>
+      <div class="sig-wrap"><div class="sig-bar"><span>Teacher signs here</span><button class="sig-clr" onclick="clrSig('ta-sig')">✕</button></div><canvas class="sigc" id="ta-sig" width="800" height="80"></canvas></div></div>
+    </div></div>
+  </div>
+  <div class="success" id="teacher-success"><div class="suc-icon">✅</div><div class="suc-title">Assessment Submitted!</div><div class="sum-grid" id="ta-sum"></div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn btn-ok" onclick="dlXL('teacher')">⬇️ Download Excel</button><button class="btn btn-sec" onclick="resetForm('teacher')">＋ New Assessment</button></div><div class="xl-status" id="teacher-xl-status"></div></div>
+  <div class="nav-row" id="teacher-nav"><button class="btn btn-sec" id="teacher-back" onclick="fNav('teacher',-1)" disabled>← Back</button><span id="teacher-step-lbl" style="font-size:13px;color:var(--muted)"></span><button class="btn btn-pri" id="teacher-next" onclick="fNav('teacher',1)">Next →</button></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+  8. LAB ASSESSMENT FORM
+══════════════════════════════════════════════ -->
+<div class="form-screen" id="form-lab">
+  <div class="progress-bar" id="pb-lab"></div>
+  <div class="step-sec" id="lab-s1">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">🔬</div><div><div class="sc-title">Lab Assessment Info</div></div></div>
+    <div class="sc-body">
+      <div class="fg fg2" style="margin-bottom:14px">
+      <div class="field"><label>School Name *</label><input id="la-school" type="text" placeholder="School name"></div>
+      <div class="field"><label>Date *</label><input id="la-date" type="date"></div>
+      <div class="field"><label>Class</label><select id="la-class"><option value="">—</option>${Array.from({length:12},(_,i)=>`<option>Class ${i+1}</option>`).join('')}</select></div>
+      <div class="field"><label>Section</label><input id="la-section" type="text" placeholder="Section"></div>
+      <div class="field"><label>Student Count</label><input id="la-count" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>Time Frame</label><input id="la-time" type="text" placeholder="9:00 AM – 11:00 AM"></div>
+      </div>
+      <div class="field" style="margin-bottom:14px"><label>Chosen Set Numbers</label>
+      <div class="set-boxes">
+        <div class="set-box"><label>Set 1</label><input id="la-set1" type="text" placeholder="—"></div>
+        <div class="set-box"><label>Set 2</label><input id="la-set2" type="text" placeholder="—"></div>
+        <div class="set-box"><label>Set 3</label><input id="la-set3" type="text" placeholder="—"></div>
+        <div class="set-box"><label>Set 4</label><input id="la-set4" type="text" placeholder="—"></div>
+      </div></div>
+    </div></div>
+  </div>
+  <div class="step-sec" id="lab-s2">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">📊</div><div><div class="sc-title">Lab Condition &amp; Feedback</div></div></div>
+    <div class="sc-body">
+      <div class="fg fg2" style="margin-bottom:14px">
+      <div class="field"><label>Lab Assistance</label><input id="la-assist" type="text" placeholder="Name"></div>
+      <div class="field"><label>School Administration</label><input id="la-admin" type="text" placeholder="Name"></div>
+      </div>
+      <div class="fg fg3" style="margin-bottom:14px">
+      <div class="field"><label>Total Computers</label><input id="la-total" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>Working w/ Net</label><input id="la-working" type="number" min="0" placeholder="0"></div>
+      <div class="field"><label>Internet Available?</label><div class="yn"><input type="radio" name="la-net" id="lan-y" value="Yes"><label for="lan-y">Yes</label><input type="radio" name="la-net" id="lan-n" value="No"><label for="lan-n">No</label></div></div>
+      </div>
+      <div class="field" style="margin-bottom:14px"><label>Feedback</label><textarea id="la-feedback" rows="3" placeholder="Lab session feedback…"></textarea></div>
+      <div class="field"><label>Digi Supervisor Remarks</label><textarea id="la-remarks" rows="3" placeholder="Supervisor remarks…"></textarea></div>
+    </div></div>
+  </div>
+  <div class="step-sec" id="lab-s3">
+    <div class="sc"><div class="sc-head"><div class="sc-icon">👥</div><div><div class="sc-title">Absent Students &amp; Supervisors</div></div></div>
+    <div class="sc-body">
+      <div class="fg fg2">
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Absent Students</div>
+        <div class="people-list" id="la-absent"><div class="person-row"><input type="text" placeholder="Student name"><button class="del-btn" onclick="rmPerson(this)">×</button></div></div>
+        <button class="add-row" style="margin-top:7px" onclick="addPerson('la-absent')">＋ Add Absent Student</button>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Supervisors Assigned</div>
+        <div class="people-list" id="la-supervisors"><div class="person-row"><input type="text" placeholder="Supervisor name &amp; role"><button class="del-btn" onclick="rmPerson(this)">×</button></div></div>
+        <button class="add-row" style="margin-top:7px" onclick="addPerson('la-supervisors')">＋ Add Supervisor</button>
+      </div>
+      </div>
+      <div class="divider"></div>
+      <div class="field"><label>Immediate Supervisor Signature</label>
+      <div class="sig-wrap"><div class="sig-bar"><span>Sign here</span><button class="sig-clr" onclick="clrSig('la-sig')">✕</button></div><canvas class="sigc" id="la-sig" width="800" height="80"></canvas></div></div>
+    </div></div>
+  </div>
+  <div class="success" id="lab-success"><div class="suc-icon">✅</div><div class="suc-title">Lab Assessment Submitted!</div><div class="sum-grid" id="la-sum"></div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn btn-ok" onclick="dlXL('lab')">⬇️ Download Excel</button><button class="btn btn-sec" onclick="resetForm('lab')">＋ New Lab Assessment</button></div><div class="xl-status" id="lab-xl-status"></div></div>
+  <div class="nav-row" id="lab-nav"><button class="btn btn-sec" id="lab-back" onclick="fNav('lab',-1)" disabled>← Back</button><span id="lab-step-lbl" style="font-size:13px;color:var(--muted)"></span><button class="btn btn-pri" id="lab-next" onclick="fNav('lab',1)">Next →</button></div>
+</div>
+
+<script>
+// ══ FORM CONFIGS ══
+const FORMS = {
+  event:      { steps:4, title:'Event Updates' },
+  classobs:   { steps:3, title:'Class Observation' },
+  exhibition: { steps:4, title:'Exhibition Form' },
+  meeting:    { steps:3, title:'Meeting Notes' },
+  school:     { steps:3, title:'School Details' },
+  infra:      { steps:3, title:'School Infrastructure' },
+  teacher:    { steps:3, title:'Teacher Assessment' },
+  lab:        { steps:3, title:'Lab Assessment' },
+};
+const stepLabels = {
+  event:      ['Event Info','Classes','Ratings','Feedback'],
+  classobs:   ['General Info','Evaluation','Remarks'],
+  exhibition: ['General Info','Training','Schedule & Projects','Feedback'],
+  meeting:    ['Meeting Info','Mind Map','Attendees'],
+  school:     ['School Details','Contacts','Classes & Exams'],
+  infra:      ['Basic Info','Computer Lab','DigiClub & Infra'],
+  teacher:    ['Assessment Info','MCQ Answers','Remarks'],
+  lab:        ['Lab Info','Condition & Feedback','Absent & Sign'],
+};
+let curStep = {};
+let submittedData = {};
+
+function openForm(id){
+  document.getElementById('hub').style.display='none';
+  document.querySelectorAll('.form-screen').forEach(f=>f.classList.remove('active'));
+  document.getElementById('form-'+id).classList.add('active');
+  document.getElementById('backBtn').classList.add('visible');
+  document.getElementById('topbarRight').textContent = FORMS[id].title;
+  curStep[id] = curStep[id] || 1;
+  buildProgress(id);
+  goStep(id, curStep[id]);
+}
+function goHub(){
+  document.getElementById('hub').style.display='block';
+  document.querySelectorAll('.form-screen').forEach(f=>f.classList.remove('active'));
+  document.querySelectorAll('.success').forEach(s=>s.classList.remove('active'));
+  document.getElementById('backBtn').classList.remove('visible');
+  document.getElementById('topbarRight').textContent='Form Hub · UK Curriculum Nepal';
+}
+
+function buildProgress(id){
+  const pb = document.getElementById('pb-'+id);
+  if(!pb) return;
+  const labels = stepLabels[id];
+  pb.innerHTML = labels.map((l,i)=>{
+    const n = i+1;
+    return (i>0?'<div class="pline"></div>':'')+
+      `<div class="ps" id="ps-${id}-${n}" onclick="goStep('${id}',${n})"><div class="pnum">${n}</div>${l}</div>`;
+  }).join('');
+}
+
+function goStep(id, step){
+  const total = FORMS[id].steps;
+  if(step<1||step>total) return;
+  curStep[id] = step;
+  // hide all steps
+  for(let i=1;i<=total;i++){
+    const s = document.getElementById(id+'-s'+i);
+    if(s) s.classList.remove('active');
+    const ps = document.getElementById('ps-'+id+'-'+i);
+    if(ps){ ps.classList.remove('active','done'); if(i<step) ps.classList.add('done'); }
+  }
+  const cur = document.getElementById(id+'-s'+step);
+  if(cur) cur.classList.add('active');
+  const ps = document.getElementById('ps-'+id+'-'+step);
+  if(ps) ps.classList.add('active');
+  // nav
+  const backBtn = document.getElementById(id+'-back');
+  const nextBtn = document.getElementById(id+'-next');
+  const lbl = document.getElementById(id+'-step-lbl');
+  if(backBtn) backBtn.disabled = step===1;
+  if(lbl) lbl.textContent = `Step ${step} of ${total}`;
+  if(nextBtn){
+    if(step===total){ nextBtn.textContent='✓ Submit'; nextBtn.className='btn btn-ok'; }
+    else { nextBtn.textContent='Next →'; nextBtn.className='btn btn-pri'; }
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function fNav(id, dir){
+  const total = FORMS[id].steps;
+  const cur = curStep[id]||1;
+  if(dir===1 && cur===total){ submitForm(id); return; }
+  goStep(id, cur+dir);
+}
+
+// ══ GENERIC HELPERS ══
+function addPerson(listId){
+  const list = document.getElementById(listId);
+  const div = document.createElement('div');
+  div.className='person-row';
+  div.innerHTML=`<input type="text" placeholder="Name / details"><button class="del-btn" onclick="rmPerson(this)">×</button>`;
+  list.appendChild(div);
+}
+function rmPerson(btn){
+  const row=btn.closest('.person-row');
+  const list=row.parentElement;
+  if(list.children.length>1) row.remove();
+}
+function togCb(el,id,val){
+  el.classList.toggle('checked');
+  const cb=document.getElementById(id);
+  if(cb) cb.checked=el.classList.contains('checked');
+}
+function getChecked(groupId){
+  return [...document.querySelectorAll(`#${groupId} .cb-item.checked`)].map(e=>e.textContent.trim()).join(', ');
+}
+
+// ══ SIGNATURE ══
+const sigCtxs = {};
+function initSig(id){
+  const c = document.getElementById(id);
+  if(!c||sigCtxs[id]) return;
+  const ctx = c.getContext('2d');
+  ctx.lineWidth=2.2; ctx.lineCap='round'; ctx.strokeStyle='#0F2D52';
+  sigCtxs[id]={ctx,drawing:false};
+  function pos(e){ const r=c.getBoundingClientRect(),sx=c.width/r.width,sy=c.height/r.height;
+    if(e.touches) return{x:(e.touches[0].clientX-r.left)*sx,y:(e.touches[0].clientY-r.top)*sy};
+    return{x:(e.clientX-r.left)*sx,y:(e.clientY-r.top)*sy}; }
+  c.addEventListener('mousedown',e=>{sigCtxs[id].drawing=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});
+  c.addEventListener('mousemove',e=>{if(!sigCtxs[id].drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke()});
+  c.addEventListener('mouseup',()=>sigCtxs[id].drawing=false);
+  c.addEventListener('touchstart',e=>{e.preventDefault();sigCtxs[id].drawing=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y)},{passive:false});
+  c.addEventListener('touchmove',e=>{e.preventDefault();if(!sigCtxs[id].drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke()},{passive:false});
+  c.addEventListener('touchend',()=>sigCtxs[id].drawing=false);
+}
+function clrSig(id){const c=sigCtxs[id];if(c) c.ctx.clearRect(0,0,document.getElementById(id).width,document.getElementById(id).height);}
+
+// ══ RATING BUILDER ══
+function buildRatings(containerId, ratings, max, prefix, avgId){
+  const body = document.getElementById(containerId);
+  if(!body) return;
+  let html='';
+  let lastCat='';
+  ratings.forEach(r=>{
+    if(r.cat && r.cat!==lastCat){ html+=`<div class="cat-hdr">${r.cat}</div>`; lastCat=r.cat; }
+    html+=`<div class="rating-block"><div class="rating-label">${r.label}<span>Select 1–${max}</span></div><div class="rating-row">`;
+    for(let i=1;i<=max;i++) html+=`<input type="radio" name="${prefix}_${r.key}" id="${prefix}_${r.key}_${i}" value="${i}" onchange="calcAvg('${prefix}','${avgId}',${max})"><label for="${prefix}_${r.key}_${i}">${i}</label>`;
+    html+='</div></div>';
+  });
+  body.innerHTML=html;
+}
+function calcAvg(prefix, avgId, max){
+  if(!avgId) return;
+  const all = document.querySelectorAll(`input[name^="${prefix}_"]:checked`);
+  if(!all.length){ document.getElementById(avgId).textContent='—'; return; }
+  const sum=[...all].reduce((a,b)=>a+parseInt(b.value),0);
+  document.getElementById(avgId).textContent=(sum/all.length).toFixed(1);
+}
+function getRatings(prefix, keys){
+  return keys.map(k=>{ const s=document.querySelector(`input[name="${prefix}_${k}"]:checked`); return s?parseInt(s.value):0; });
+}
+
+// ══ EVENT FORM SPECIFIC ══
+let evClsCount=0;
+function addEvCls(){
+  evClsCount++;
+  const tbody=document.getElementById('ev-cls');
+  const tr=document.createElement('tr'); tr.id='evc-'+evClsCount;
+  tr.innerHTML=`<td><select style="min-width:80px"><option value="">—</option>${Array.from({length:12},(_,i)=>`<option>Class ${i+1}</option>`).join('')}</select></td>
+  <td><input type="text" placeholder="A,B…" style="max-width:70px"></td>
+  <td><input type="text" placeholder="Teacher"></td>
+  <td><input type="number" min="0" placeholder="0" style="max-width:70px" oninput="evAutoAbs(this)"></td>
+  <td><input type="number" min="0" placeholder="0" style="max-width:70px" oninput="evAutoAbs(this)"></td>
+  <td><input type="number" min="0" placeholder="0" style="max-width:70px"></td>
+  <td><button class="del-btn" onclick="document.getElementById('evc-${evClsCount}').remove()">×</button></td>`;
+  tbody.appendChild(tr);
+}
+function evAutoAbs(inp){
+  const tds=inp.closest('tr').querySelectorAll('td input[type=number]');
+  const t=parseInt(tds[0].value)||0, p=parseInt(tds[1].value)||0;
+  if(t&&p) tds[2].value=Math.max(0,t-p);
+}
+
+const evRatings=[
+  {key:'imaginative',label:'Imaginative / Questioning'},
+  {key:'create',label:'Create / Connecting'},
+  {key:'share',label:'Share / Expressing'},
+  {key:'whatnext',label:"What's Next"},
+];
+
+// ══ CLASS OBSERVATION SPECIFIC ══
+const coRatings=[
+  {key:'pp1',label:'Implements lessons that provide for instruction achievement levels',cat:'Planning & Preparations'},
+  {key:'pp2',label:'Offers cases from real life to illustrate points',cat:'Planning & Preparations'},
+  {key:'pp3',label:'Well-versed in classroom time management',cat:'Planning & Preparations'},
+  {key:'pp4',label:'Properly prepared for the lesson being taught',cat:'Planning & Preparations'},
+  {key:'pp5',label:'Very clear while delivering instructions and outlining criteria',cat:'Planning & Preparations'},
+  {key:'lc1',label:'Waits for student to understand before going forward',cat:'Learning Climate'},
+  {key:'lc2',label:'Observes every student for equal comprehension',cat:'Learning Climate'},
+  {key:'lc3',label:'Creates warm classroom climate with positive self-concept',cat:'Learning Climate'},
+  {key:'lc4',label:'Involves students at all instructional levels in inquiries',cat:'Learning Climate'},
+  {key:'lc5',label:'Presents lessons to encourage critical thinking skills',cat:'Learning Climate'},
+  {key:'lc6',label:'Demonstrates fairness and consistency in teaching',cat:'Learning Climate'},
+  {key:'in1',label:'Demonstrates knowledge of subject matter using variety of techniques',cat:'Instructions'},
+];
+
+// ══ EXHIBITION SPECIFIC ══
+const exRatings=[
+  {key:'se',label:'Student Engagement'},
+  {key:'cu',label:'Concept Understanding'},
+  {key:'sa',label:'Skill Acquisition'},
+  {key:'pcr',label:'Project Completion Readiness'},
+  {key:'tp',label:'Training Punctuality & Preparedness'},
+];
+let exProjCount=0;
+function addExRow(tbodyId, types){
+  const tbody=document.getElementById(tbodyId);
+  const tr=document.createElement('tr');
+  const cells=types.map(t=>`<td><input type="${t}" placeholder="${t==='date'?'Date':''}"></td>`).join('');
+  tr.innerHTML=cells+`<td><button class="del-btn" onclick="this.closest('tr').remove()">×</button></td>`;
+  tbody.appendChild(tr);
+}
+function addExProj(){
+  exProjCount++;
+  const tbody=document.getElementById('ex-projects');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td style="font-weight:600;color:var(--navy)">${exProjCount}</td>
+  <td><input type="text" placeholder="Project name"></td>
+  <td><input type="text" placeholder="Type"></td>
+  <td><input type="text" placeholder="Student name"></td>
+  <td><input type="text" placeholder="Class"></td>
+  <td><input type="text" placeholder="Section"></td>
+  <td><button class="del-btn" onclick="this.closest('tr').remove()">×</button></td>`;
+  tbody.appendChild(tr);
+}
+
+// ══ MEETING SPECIFIC ══
+function addMtAttendee(){
+  const tbody=document.getElementById('mt-attendees');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input type="text" placeholder="Full name"></td>
+  <td><input type="text" placeholder="Designation"></td>
+  <td><input type="text" placeholder="Sign initials"></td>
+  <td><button class="del-btn" onclick="this.closest('tr').remove()">×</button></td>`;
+  tbody.appendChild(tr);
+}
+
+// ══ SCHOOL SPECIFIC ══
+function buildSdClasses(){
+  const tbody=document.getElementById('sd-classes-tbl');
+  if(!tbody||tbody.children.length>0) return;
+  for(let i=1;i<=12;i++){
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-weight:700;color:var(--navy)">Class ${i}</td>
+    <td><input type="text" placeholder="Sections (e.g. A,B,C)"></td>
+    <td><input type="number" min="0" placeholder="0"></td>`;
+    tbody.appendChild(tr);
+  }
+}
+function addSdTeacher(){
+  const tbody=document.getElementById('sd-teachers');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input type="text" placeholder="Teacher name"></td>
+  <td><input type="text" placeholder="Class"></td>
+  <td><input type="text" placeholder="Section"></td>
+  <td><input type="tel" placeholder="Phone"></td>
+  <td><input type="email" placeholder="Email"></td>
+  <td><button class="del-btn" onclick="this.closest('tr').remove()">×</button></td>`;
+  tbody.appendChild(tr);
+}
+
+// ══ TEACHER ASSESSMENT SPECIFIC ══
+function buildMCQ(){
+  const tbody=document.getElementById('ta-mcq');
+  if(!tbody||tbody.children.length>0) return;
+  for(let i=1;i<=20;i++){
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-weight:700;color:var(--navy)">${i}</td>
+    <td><input type="text" placeholder="Module name"></td>
+    <td><input type="text" placeholder="Q. No."></td>
+    <td><select style="min-width:80px"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option></select></td>`;
+    tbody.appendChild(tr);
+  }
+  const tbody2=document.getElementById('ta-qa');
+  if(!tbody2||tbody2.children.length>0) return;
+  for(let i=1;i<=5;i++){
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-weight:700;color:var(--navy)">${i}</td>
+    <td><input type="text" placeholder="Q. No." style="max-width:80px"></td>
+    <td><input type="text" placeholder="Remarks / answer notes"></td>`;
+    tbody2.appendChild(tr);
+  }
+}
+
+// ══ SUBMIT HANDLERS ══
+function submitForm(id){
+  let data = {};
+  let sum = [];
+  const ts = new Date().toLocaleString();
+
+  if(id==='event'){
+    const rows=[...document.querySelectorAll('#ev-cls tr')];
+    const totalStu=rows.reduce((a,tr)=>{const i=tr.querySelectorAll('input[type=number]');return a+(parseInt(i[0]?.value)||0);},0);
+    const rVals=getRatings('ev',evRatings.map(r=>r.key));
+    const avgR=rVals.filter(v=>v>0).length?(rVals.reduce((a,b)=>a+b,0)/rVals.filter(v=>v>0).length).toFixed(1):'0';
+    data={project:v('ev-title'),school:v('ev-school'),date:v('ev-date'),phase:v('ev-phase'),type:v('ev-type'),coord:v('ev-coord'),time:v('ev-time'),material:document.querySelector('input[name="ev-mat"]:checked')?.value||'',feedback:v('ev-feedback'),improve:v('ev-improve'),rows,rVals,avgR,totalStu,ts};
+    sum=[['Project',data.project],['School',data.school],['Date',data.date],['Phase',data.phase],['Total Students',totalStu],['Avg Rating',avgR+'/10']];
+  } else if(id==='classobs'){
+    const rVals=getRatings('co',coRatings.map(r=>r.key));
+    const avg=rVals.filter(v=>v>0).length?(rVals.reduce((a,b)=>a+b,0)/rVals.filter(v=>v>0).length).toFixed(1):'0';
+    data={school:v('co-school'),date:v('co-date'),teacher:v('co-teacher'),lesson:v('co-lesson'),cls:v('co-class'),section:v('co-section'),students:v('co-students'),qa:v('co-qa'),admin:v('co-admin'),rVals,avg,qaRemarks:v('co-qa-remarks'),adminRemarks:v('co-admin-remarks'),ts};
+    sum=[['School',data.school],['Date',data.date],['Teacher',data.teacher],['Class',data.cls],['Section',data.section],['Avg Rating',data.avg+'/4']];
+  } else if(id==='exhibition'){
+    const rVals=getRatings('ex',exRatings.map(r=>r.key));
+    const avg=rVals.filter(v=>v>0).length?(rVals.reduce((a,b)=>a+b,0)/rVals.filter(v=>v>0).length).toFixed(1):'0';
+    data={school:v('ex-school'),date:v('ex-date'),expo:v('ex-expo'),venue:v('ex-venue'),srep:v('ex-srep'),drep:v('ex-drep'),tcls:v('ex-tcls'),tproj:v('ex-tproj'),tstu:v('ex-tstu'),rVals,avg,adminFb:v('ex-admin-fb'),digiRem:v('ex-digi-remarks'),ts};
+    sum=[['School',data.school],['Expo Name',data.expo],['Date',data.date],['Total Projects',data.tproj],['Total Students',data.tstu],['Avg Rating',data.avg+'/10']];
+  } else if(id==='meeting'){
+    const attendees=[...document.querySelectorAll('#mt-attendees tr')].map(tr=>[...tr.querySelectorAll('input')].map(i=>i.value));
+    const prod=document.querySelector('input[name="mt-prod"]:checked')?.value||'0';
+    data={fac:v('mt-fac'),date:v('mt-date'),venue:v('mt-venue'),ag1:v('mt-ag1'),ag2:v('mt-ag2'),ag3:v('mt-ag3'),mindmap:v('mt-mindmap'),c1:v('mt-c1'),c2:v('mt-c2'),comm:v('mt-comm'),attendees,prod,ts};
+    sum=[['Facilitator',data.fac],['Date',data.date],['Venue',data.venue],['Attendees',data.attendees.length],['Productivity',data.prod+'/5 stars']];
+  } else if(id==='school'){
+    data={name:v('sd-name'),email:v('sd-email'),contact:v('sd-contact'),address:v('sd-address'),year:v('sd-year'),classes:v('sd-classes'),date:v('sd-date'),notes:v('sd-notes'),ts};
+    sum=[['School',data.name],['Date',data.date],['Year',data.year],['Classes',data.classes],['Contact',data.contact]];
+  } else if(id==='infra'){
+    const os=getChecked('os-cbs');
+    const ram=getChecked('ram-cbs');
+    const elig=document.querySelector('input[name="in-elig"]:checked')?.value||'—';
+    data={drep:v('in-drep'),school:v('in-school'),date:v('in-date'),location:v('in-location'),cap:v('in-cap'),total:v('in-total'),working:v('in-working'),speed:v('in-speed'),os,ram,elig,remarks:v('in-remarks'),ts};
+    sum=[['School',data.school],['Date',data.date],['Total PCs',data.total],['Working PCs',data.working],['OS',data.os||'—'],['DigiClub Eligible',data.elig]];
+  } else if(id==='teacher'){
+    const classes=getChecked('ta-classes');
+    const mcqRows=[...document.querySelectorAll('#ta-mcq tr')].map(tr=>[...tr.querySelectorAll('input,select')].map(i=>i.value));
+    data={school:v('ta-school'),date:v('ta-date'),teacher:v('ta-teacher'),desig:v('ta-desig'),examiner:v('ta-examiner'),classes,mcqRows,ts};
+    sum=[['School',data.school],['Date',data.date],['Teacher',data.teacher],['Classes',data.classes||'—'],['MCQs',data.mcqRows.length]];
+  } else if(id==='lab'){
+    const absent=[...document.querySelectorAll('#la-absent .person-row input')].map(i=>i.value).filter(Boolean);
+    const sups=[...document.querySelectorAll('#la-supervisors .person-row input')].map(i=>i.value).filter(Boolean);
+    data={school:v('la-school'),date:v('la-date'),cls:v('la-class'),section:v('la-section'),count:v('la-count'),time:v('la-time'),sets:[v('la-set1'),v('la-set2'),v('la-set3'),v('la-set4')],assist:v('la-assist'),admin:v('la-admin'),total:v('la-total'),working:v('la-working'),internet:document.querySelector('input[name="la-net"]:checked')?.value||'—',feedback:v('la-feedback'),remarks:v('la-remarks'),absent,sups,ts};
+    sum=[['School',data.school],['Date',data.date],['Class',data.cls],['Section',data.section],['Students',data.count],['Total PCs',data.total]];
+  }
+
+  submittedData[id]=data;
+  const sumGrid=document.getElementById(id.replace('classobs','classobs')+'-sum')||document.getElementById(id+'-sum');
+  if(sumGrid) sumGrid.innerHTML=sum.map(([l,v2])=>`<div class="sum-card"><div class="sum-label">${l}</div><div class="sum-val">${v2||'—'}</div></div>`).join('');
+  // hide steps and nav
+  for(let i=1;i<=FORMS[id].steps;i++){const s=document.getElementById(id+'-s'+i);if(s)s.classList.remove('active');}
+  const nav=document.getElementById(id+'-nav'); if(nav) nav.style.display='none';
+  const pb=document.getElementById('pb-'+id); if(pb) pb.style.display='none';
+  const suc=document.getElementById(id+'-success')||document.getElementById(id.replace('classobs','classobs')+'-success');
+  if(suc) suc.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function v(id){ const el=document.getElementById(id); return el?el.value:''; }
+
+function resetForm(id){
+  curStep[id]=1;
+  submittedData[id]=null;
+  const nav=document.getElementById(id+'-nav'); if(nav) nav.style.display='flex';
+  const pb=document.getElementById('pb-'+id); if(pb) pb.style.display='flex';
+  const suc=document.getElementById(id+'-success'); if(suc) suc.classList.remove('active');
+  goStep(id,1);
+  // reset xl status
+  const xl=document.getElementById(id+'-xl-status'); if(xl) xl.textContent='';
+}
+
+// ══ EXCEL EXPORT ══
+function dlXL(id){
+  const d=submittedData[id];
+  if(!d){ alert('No data to export.'); return; }
+  const wb=XLSX.utils.book_new();
+  const ts=d.ts||new Date().toLocaleString();
+
+  function makeSheet(rows){
+    const ws=XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols']=rows[0]?.map(()=>({wch:22}))||[];
+    return ws;
+  }
+
+  if(id==='event'){
+    const clsRows=[['Class','Section','Teacher','Total','Present','Absent']];
+    document.querySelectorAll('#ev-cls tr').forEach(tr=>{
+      const sel=tr.querySelector('select');
+      const inps=tr.querySelectorAll('input');
+      if(sel) clsRows.push([sel.value,inps[0]?.value,inps[1]?.value,inps[2]?.value,inps[3]?.value,inps[4]?.value]);
+    });
+    const people=[...document.querySelectorAll('#ev-people .person-row input')].map(i=>i.value).filter(Boolean);
+    const ws1=makeSheet([
+      ['DIGI EVENT UPDATES REPORT','','',''],
+      ['Submitted',ts,'',''],[''],
+      ['Project Title',d.project],['School',d.school],['Date',d.date],['Phase',d.phase],
+      ['Event Type',d.type],['Coordinator',d.coord],['Time Frame',d.time],['Material By',d.material],[''],
+      ['Coordinator Feedback',d.feedback],['Improvements',d.improve],[''],
+      ['People Involved',...people],[''],
+      ['RATINGS','Score'],
+      ...evRatings.map((r,i)=>[r.label,d.rVals[i]||0]),
+      ['Average Rating',d.avgR],
+    ]);
+    XLSX.utils.book_append_sheet(wb,ws1,'Event Summary');
+    const ws2=makeSheet([['CLASS ATTENDANCE'],[''],['Class','Section','Teacher','Total','Present','Absent'],...clsRows.slice(1)]);
+    XLSX.utils.book_append_sheet(wb,ws2,'Attendance');
+
+  } else if(id==='classobs'){
+    const rows=[['QA CLASS OBSERVATION REPORT',''],['Submitted',ts],[''],
+      ['School',d.school],['Date',d.date],['Teacher',d.teacher],['Lesson',d.lesson],
+      ['Class',d.cls],['Section',d.section],['Students',d.students],
+      ['QA Representative',d.qa],['School Admin',d.admin],[''],
+      ['TRAINER EVALUATION','Score (1-4)'],
+      ...coRatings.map((r,i)=>[r.label,d.rVals[i]||0]),
+      ['Average',d.avg],[''],
+      ['QA Remarks',d.qaRemarks],['Admin Remarks',d.adminRemarks],
+    ];
+    XLSX.utils.book_append_sheet(wb,makeSheet(rows),'Class Observation');
+
+  } else if(id==='exhibition'){
+    const rows=[['EXHIBITION FORM REPORT',''],['Submitted',ts],[''],
+      ['School',d.school],['Date',d.date],['Expo Name',d.expo],['Venue',d.venue],
+      ['School Rep',d.srep],['Digi Rep',d.drep],
+      ['Total Classes',d.tcls],['Total Projects',d.tproj],['Total Students',d.tstu],[''],
+      ['TRAINING EVALUATION','Score (1-10)'],
+      ...exRatings.map((r,i)=>[r.label,d.rVals[i]||0]),
+      ['Average',d.avg],[''],
+      ['Administrative Feedback',d.adminFb],['Digischool Remarks',d.digiRem],
+    ];
+    XLSX.utils.book_append_sheet(wb,makeSheet(rows),'Exhibition');
+    // training log
+    const tRows=[['DATE','DIGI TRAINER','PROJECT NAME']];
+    document.querySelectorAll('#ex-training tr').forEach(tr=>{
+      tRows.push([...tr.querySelectorAll('input')].map(i=>i.value));
+    });
+    XLSX.utils.book_append_sheet(wb,makeSheet(tRows),'Training Log');
+    const pRows=[['#','PROJECT NAME','TYPE','STUDENT','CLASS','SECTION']];
+    document.querySelectorAll('#ex-projects tr').forEach((tr,i)=>{
+      const inps=tr.querySelectorAll('input');
+      pRows.push([i+1,...[...inps].map(i=>i.value)]);
+    });
+    XLSX.utils.book_append_sheet(wb,makeSheet(pRows),'Projects');
+
+  } else if(id==='meeting'){
+    const attRows=[['NAME','DESIGNATION','SIGNATURE'],...d.attendees.map(a=>[a[0],a[1],a[2]])];
+    const rows=[['MEETING NOTES REPORT',''],['Submitted',ts],[''],
+      ['Facilitator',d.fac],['Date',d.date],['Venue',d.venue],[''],
+      ['Agenda 1',d.ag1],['Agenda 2',d.ag2],['Agenda 3',d.ag3],[''],
+      ['Mind Map / Key Notes',d.mindmap],[''],
+      ['Concern 1',d.c1],['Concern 2',d.c2],['To Communicate',d.comm],[''],
+      ['Productivity Rating',d.prod+'/5'],
+    ];
+    XLSX.utils.book_append_sheet(wb,makeSheet(rows),'Meeting Notes');
+    XLSX.utils.book_append_sheet(wb,makeSheet(attRows),'Attendees');
+
+  } else if(id==='school'){
+    const rows=[['SCHOOL DETAILS FORM',''],['Submitted',ts],[''],
+      ['School Name',d.name],['Email',d.email],['Contact',d.contact],
+      ['Address',d.address],['Year',d.year],['Classes',d.classes],[''],
+      ['Principal',v('sd-pr-name'),v('sd-pr-phone'),v('sd-pr-email')],
+      ['Vice-Principal',v('sd-vp-name'),v('sd-vp-phone'),v('sd-vp-email')],
+      ['Administration',v('sd-ad-name'),v('sd-ad-phone'),v('sd-ad-email')],
+      ['Coordinator',v('sd-co-name'),v('sd-co-phone'),v('sd-co-email')],[''],
+      ['Additional Notes',d.notes],
+    ];
+    XLSX.utils.book_append_sheet(wb,makeSheet(rows),'School Details');
+    const tRows=[['NAME','CLASS','SECTION','PHONE','EMAIL']];
+    document.querySelectorAll('#sd-teachers tr').forEach(tr=>{ tRows.push([...tr.querySelectorAll('input')].map(i=>i.value)); });
+    XLSX.utils.book_append_sheet(wb,makeSheet(tRows),'Teachers');
+
+  } else if(id==='infra'){
+    const rows=[['SCHOOL INFRASTRUCTURE REPORT',''],['Submitted',ts],[''],
+      ['Digi Representative',d.drep],['School',d.school],['Date',d.date],['Location',d.location],[''],
+      ['Lab Capacity',d.cap],['Total Computers',d.total],['Working Computers',d.working],
+      ['Internet Speed (Mbps)',d.speed],['Operating Systems',d.os],['RAM Capacity',d.ram],[''],
+      ['Server CPUs',v('in-scpu')],['PCs per Server',v('in-spc')],['Server RAM',v('in-sram')],['Server Processor',v('in-sproc')],[''],
+      ['DigiClub Eligible',d.elig],[''],
+      ['Auditorium Capacity',v('in-audcap')],['Classroom Capacity',v('in-clscap')],[''],
+      ['Remarks',d.remarks],
+    ];
+    XLSX.utils.book_append_sheet(wb,makeSheet(rows),'Infrastructure');
+
+  } else if(id==='teacher'){
+    const mcqRows=[['#','MODULE','Q.NO.','OPTION'],...d.mcqRows.map((r,i)=>[i+1,...r])];
+    const sumRows=[['TEACHER ASSESSMENT REPORT',''],['Submitted',ts],[''],
+      ['School',d.school],['Date',d.date],['Teacher',d.teacher],
+      ['Designation',d.desig],['Examiner',d.examiner],['Classes',d.classes],
+    ];
+    XLSX.utils.book_append_sheet(wb,makeSheet(sumRows),'Assessment Info');
+    XLSX.utils.book_append_sheet(wb,makeSheet(mcqRows),'MCQ Answers');
+
+  } else if(id==='lab'){
+    const abRows=[['ABSENT STUDENTS'],...d.absent.map(a=>[a])];
+    const supRows=[['SUPERVISORS ASSIGNED'],...d.sups.map(s=>[s])];
+    const rows=[['LAB ASSESSMENT REPORT',''],['Submitted',ts],[''],
+      ['School',d.school],['Date',d.date],['Class',d.cls],['Section',d.section],
+      ['Student Count',d.count],['Time Frame',d.time],[''],
+      ['Chosen Sets',d.sets.filter(Boolean).join(', ')],[''],
+      ['Lab Assistance',d.assist],['School Administration',d.admin],[''],
+      ['Total Computers',d.total],['Working w/ Net',d.working],['Internet',d.internet],[''],
+      ['Feedback',d.feedback],['Supervisor Remarks',d.remarks],
+    ];
+    XLSX.utils.book_append_sheet(wb,makeSheet(rows),'Lab Assessment');
+    XLSX.utils.book_append_sheet(wb,makeSheet(abRows),'Absent Students');
+    XLSX.utils.book_append_sheet(wb,makeSheet(supRows),'Supervisors');
+  }
+
+  const safe=(d.school||d.name||'Digischool').replace(/[^a-zA-Z0-9]/g,'_');
+  const dt=(d.date||new Date().toISOString().slice(0,10)).replace(/-/g,'');
+  const fname=`DIGI_${id}_${safe}_${dt}.xlsx`;
+  XLSX.writeFile(wb,fname);
+  const el=document.getElementById(id+'-xl-status');
+  if(el) el.textContent=`✅ "${fname}" downloaded!`;
+}
+
+// ══ INIT ALL FORMS ══
+function initAll(){
+  // Set today's date on all date inputs
+  const today = new Date().toISOString().split('T')[0];
+  document.querySelectorAll('input[type=date]').forEach(i=>{ if(!i.value) i.value=today; });
+
+  // Build Event ratings
+  buildRatings('ev-ratings-body', evRatings, 10, 'ev', 'ev-avg-disp');
+  addEvCls();
+
+  // Build Class Observation ratings
+  buildRatings('co-eval-body', coRatings, 4, 'co', null);
+
+  // Build Exhibition ratings
+  buildRatings('ex-ratings-body', exRatings, 10, 'ex', 'ex-avg');
+
+  // Add initial Exhibition training row
+  addExRow('ex-training',['date','text','text']);
+  addExProj();
+
+  // Add initial meeting attendee
+  addMtAttendee();
+
+  // Build School classes table
+  buildSdClasses();
+  addSdTeacher();
+
+  // Build Teacher Assessment MCQ
+  buildMCQ();
+
+  // Init all progress bars
+  Object.keys(FORMS).forEach(id=>{ curStep[id]=1; });
+
+  // Init all signatures (lazy)
+  document.addEventListener('click',e=>{
+    const c=e.target.closest('canvas.sigc');
+    if(c) initSig(c.id);
+  });
+}
+
+initAll();
+</script>
+</body>
+</html>
